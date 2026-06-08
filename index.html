@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Haylesh Hotel | Digital Menu & QR Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- QRious library for client-side QR Code generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+    <!-- Google Fonts: Inter and Noto Sans Ethiopic for beautiful dual-language typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans Ethiopic', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            red: '#9B1D20', // Elegant hotel crimson red
+                            dark: '#0F0F10', // Deep black-rich charcoal
+                            light: '#FAFAFA' // Clean white/cream background
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Smooth transition animations */
+        .transition-all-300 {
+            transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        /* Custom scrollbar for minimalist UI */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FAFAFA;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #9B1D20;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="bg-brand-light font-sans text-brand-dark min-h-screen selection:bg-brand-red selection:text-white flex flex-col justify-between">
+
+    <header class="sticky top-0 bg-white/95 backdrop-blur-md border-b border-neutral-100 z-40 shadow-sm transition-all-300">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+            <!-- Brand Logo & Identity -->
+            <div class="flex items-center space-x-3">
+                <div class="w-12 h-12 bg-brand-dark flex items-center justify-center rounded-lg border-2 border-brand-red shadow-md overflow-hidden">
+                    <!-- SVG Vector recreation of the Haylesh interlocking geometric Logo -->
+                    <svg class="w-10 h-10" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="100" height="100" fill="#0F0F10"/>
+                        <path d="M25 20H35V45H65V20H75V80H65V55H35V80H25V20Z" fill="#9B1D20"/>
+                        <path d="M40 30H45V45H55V30H60V70H55V55H45V70H40V30Z" fill="#E5E5E5" opacity="0.8"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold tracking-tight text-brand-dark uppercase">HAYLESH</h1>
+                    <p class="text-xs tracking-[0.25em] text-brand-red font-semibold -mt-1">HOTEL</p>
+                </div>
+            </div>
+
+            <!-- Header Controls -->
+            <div class="flex items-center space-x-2">
+                <!-- Language Toggle Button -->
+                <button onclick="toggleLanguage()" class="border-2 border-brand-dark hover:bg-brand-dark hover:text-white text-brand-dark font-bold py-1.5 px-3 rounded-lg text-xs tracking-wider transition-all-300 flex items-center space-x-1" id="langBtn">
+                    <span>አማርኛ</span>
+                </button>
+                
+                <!-- Table Sign Display -->
+                <div class="bg-brand-red/10 border border-brand-red/30 text-brand-red font-bold text-xs px-2.5 py-1.5 rounded-lg flex items-center space-x-1">
+                    <span id="labelTable">TABLE</span> <span id="tableNumber">12</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-grow">
+        <!-- Floating Alerts & Notifications Widget -->
+        <div id="toastMessage" class="fixed top-20 right-4 bg-brand-dark text-white border-l-4 border-brand-red px-4 py-3 rounded-md shadow-2xl z-50 transform translate-x-[120%] transition-transform duration-300 flex items-center space-x-2">
+            <svg class="w-5 h-5 text-brand-red" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <span class="text-sm font-medium" id="toastText">Item added to tray!</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <section class="lg:col-span-8 space-y-6">
+                <!-- Welcome Promo Banner -->
+                <div class="bg-brand-dark text-white p-6 rounded-2xl relative overflow-hidden shadow-xl border border-neutral-800">
+                    <div class="absolute right-0 bottom-0 opacity-10 pointer-events-none transform translate-y-1/4 translate-x-1/10">
+                        <svg class="w-80 h-80" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M25 20H35V45H65V20H75V80H65V55H35V80H25V20Z" fill="#9B1D20"/>
+                        </svg>
+                    </div>
+                    <div class="relative z-10 max-w-md">
+                        <span class="inline-block bg-brand-red text-white text-[10px] tracking-widest font-extrabold px-2.5 py-1 rounded-full uppercase mb-3" id="heroBadge">AUTHENTIC TASTE</span>
+                        <h2 class="text-3xl font-black tracking-tight mb-2 leading-tight" id="heroTitle">Haylesh Special Breakfast & Kitfo</h2>
+                        <p class="text-xs text-neutral-300 font-light leading-relaxed" id="heroDesc">Experience premium meat cuts, legendary dulet, and local breakfast dishes prepared with generational recipe standards.</p>
+                    </div>
+                </div>
+
+                <!-- Search and Filtering Interface -->
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-neutral-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div class="relative flex-grow">
+                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <svg class="h-5 w-5 text-neutral-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        </span>
+                        <input type="text" id="searchInput" oninput="searchMenu()" placeholder="Search dishes, drinks..." class="block w-full pl-10 pr-3 py-2 border border-neutral-200 rounded-lg text-sm bg-neutral-50 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-brand-red focus:border-brand-red transition-all-300">
+                    </div>
+                    <!-- Diet Filter Tags -->
+                    <div class="flex items-center space-x-1 overflow-x-auto py-1">
+                        <button onclick="setFilter('all')" class="diet-filter px-3 py-1 rounded-full text-xs font-semibold bg-brand-red text-white border border-brand-red transition-all-300">All</button>
+                        <button onclick="setFilter('meat')" class="diet-filter px-3 py-1 rounded-full text-xs font-semibold bg-white text-neutral-600 border border-neutral-200 hover:border-brand-red hover:text-brand-red transition-all-300">Meat Cuts</button>
+                        <button onclick="setFilter('fasting')" class="diet-filter px-3 py-1 rounded-full text-xs font-semibold bg-white text-neutral-600 border border-neutral-200 hover:border-brand-red hover:text-brand-red transition-all-300">Fasting/Vegan</button>
+                        <button onclick="setFilter('drinks')" class="diet-filter px-3 py-1 rounded-full text-xs font-semibold bg-white text-neutral-600 border border-neutral-200 hover:border-brand-red hover:text-brand-red transition-all-300">Drinks</button>
+                    </div>
+                </div>
+
+                <!-- Category Tabs Navigation -->
+                <div class="flex border-b border-neutral-200 overflow-x-auto space-x-6 pb-px">
+                    <button onclick="switchCategory('all')" class="category-tab border-b-2 border-brand-red text-brand-red font-bold text-sm pb-3 px-1 whitespace-nowrap transition-all-300" data-cat="all">All Items</button>
+                    <button onclick="switchCategory('breakfast')" class="category-tab border-b-2 border-transparent text-neutral-500 hover:text-brand-red font-semibold text-sm pb-3 px-1 whitespace-nowrap transition-all-300" data-cat="breakfast">Breakfast & Meats</button>
+                    <button onclick="switchCategory('traditional')" class="category-tab border-b-2 border-transparent text-neutral-500 hover:text-brand-red font-semibold text-sm pb-3 px-1 whitespace-nowrap transition-all-300" data-cat="traditional">Mains</button>
+                    <button onclick="switchCategory('drinks')" class="category-tab border-b-2 border-transparent text-neutral-500 hover:text-brand-red font-semibold text-sm pb-3 px-1 whitespace-nowrap transition-all-300" data-cat="drinks">Beverages</button>
+                </div>
+
+                <div id="menuGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Cards populated via JavaScript for high maintainability -->
+                </div>
+            </section>
+
+            <aside class="lg:col-span-4 space-y-6">
+                
+                <!-- QR Code Dynamic Table Manager -->
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-neutral-100 space-y-4">
+                    <div class="flex items-center space-x-2 border-b border-neutral-100 pb-3">
+                        <div class="bg-brand-red text-white p-1.5 rounded-lg">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path></svg>
+                        </div>
+                        <h3 class="font-extrabold text-md uppercase text-brand-dark tracking-wide">Dynamic QR Engine</h3>
+                    </div>
+
+                    <p class="text-xs text-neutral-500 leading-relaxed">
+                        Generate and print table QR codes. Scan to simulate how guests instantly view this digital menu right on their smartphones.
+                    </p>
+
+                    <!-- Live QR Display -->
+                    <div class="flex flex-col items-center justify-center bg-neutral-50 p-4 rounded-xl border border-neutral-100 relative group">
+                        <canvas id="qrCanvas" class="bg-white p-3 rounded-lg shadow-sm border border-neutral-200 transition-transform duration-300 group-hover:scale-105"></canvas>
+                        <span class="text-[10px] uppercase font-bold tracking-wider text-brand-red mt-2.5">Scan with Phone Camera</span>
+                    </div>
+
+                    <!-- QR Customization Inputs -->
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-[10px] font-bold text-neutral-500 uppercase tracking-wider mb-1">Set Menu URL</label>
+                            <input type="text" id="qrUrlInput" value="https://hayleshhotel.com/menu" oninput="generateQRCode()" class="block w-full px-3 py-2 border border-neutral-200 rounded-lg text-xs bg-white focus:outline-none focus:ring-2 focus:ring-brand-red transition-all-300">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10px] font-bold text-neutral-500 uppercase tracking-wider mb-1">Table Number</label>
+                                <input type="number" id="qrTableInput" value="12" oninput="updateTableNum()" class="block w-full px-3 py-2 border border-neutral-200 rounded-lg text-xs bg-white focus:outline-none focus:ring-2 focus:ring-brand-red transition-all-300">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-neutral-500 uppercase tracking-wider mb-1">Design Style</label>
+                                <select id="qrStyle" onchange="generateQRCode()" class="block w-full px-3 py-2 border border-neutral-200 rounded-lg text-xs bg-white focus:outline-none focus:ring-2 focus:ring-brand-red transition-all-300">
+                                    <option value="dark">Classic Dark</option>
+                                    <option value="red">Signature Red</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="downloadQR()" class="w-full bg-brand-dark hover:bg-neutral-800 text-white font-bold py-2 px-3 rounded-lg text-xs tracking-wider transition-all-300 flex items-center justify-center space-x-1.5 shadow-md">
+                            <svg class="w-4 h-4 text-brand-red" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            <span>Download PNG</span>
+                        </button>
+                        <button onclick="window.print()" class="w-full border-2 border-brand-red text-brand-red hover:bg-brand-red hover:text-white font-bold py-2 px-3 rounded-lg text-xs tracking-wider transition-all-300 flex items-center justify-center space-x-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                            <span>Print Stand</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-md border border-neutral-100 space-y-4">
+                    <div class="flex items-center justify-between border-b border-neutral-100 pb-3">
+                        <div class="flex items-center space-x-2">
+                            <div class="bg-brand-red text-white p-1.5 rounded-lg">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+                            </div>
+                            <h3 class="font-extrabold text-md uppercase text-brand-dark tracking-wide" id="trayTitle">Order Tray</h3>
+                        </div>
+                        <span id="cartCount" class="bg-brand-red text-white text-xs font-bold px-2.5 py-0.5 rounded-full">0</span>
+                    </div>
+
+                    <!-- Cart Items Container -->
+                    <div id="cartContainer" class="space-y-3 max-h-[220px] overflow-y-auto pr-1">
+                        <!-- Dynamic items -->
+                        <div class="text-center py-6 text-neutral-400 text-xs flex flex-col items-center justify-center" id="emptyCartMessage">
+                            <svg class="w-8 h-8 mb-2 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                            <span>Your tray is empty.<br>Tap a dish to add it here.</span>
+                        </div>
+                    </div>
+
+                    <!-- Total & Checkout Simulation -->
+                    <div class="border-t border-neutral-100 pt-3 space-y-3" id="orderSummarySection" style="display: none;">
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="font-semibold text-neutral-500" id="labelSubtotal">Subtotal</span>
+                            <span class="font-extrabold text-brand-dark text-base" id="cartTotal">0.00 ETB</span>
+                        </div>
+                        <div class="flex justify-between items-center text-[10px] text-neutral-400">
+                            <span>Service Charge (Included)</span>
+                            <span>0%</span>
+                        </div>
+                        <button onclick="submitSimulatedOrder()" class="w-full bg-brand-red hover:bg-red-800 text-white font-extrabold py-2.5 px-4 rounded-xl text-xs tracking-widest uppercase transition-all-300 shadow-lg shadow-brand-red/10 flex items-center justify-center space-x-1">
+                            <span>Confirm Table Order</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                        </button>
+                    </div>
+                </div>
+
+            </aside>
+        </div>
+    </main>
+
+    <footer class="bg-brand-dark text-white border-t-2 border-brand-red mt-12 py-8">
+        <div class="max-w-6xl mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div class="space-y-3">
+                <h4 class="text-sm font-black tracking-widest uppercase text-brand-red">Haylesh Hotel</h4>
+                <p class="text-xs text-neutral-400 leading-relaxed">
+                    Setting the hospitality benchmark in high-quality traditional local dining, specialized breakfast spreads, and premium guest experiences.
+                </p>
+            </div>
+            <div class="space-y-3">
+                <h4 class="text-sm font-black tracking-widest uppercase text-brand-red">Operating Hours</h4>
+                <p class="text-xs text-neutral-400">Monday - Sunday: 6:00 AM - 11:00 PM</p>
+                <p class="text-xs text-neutral-400">Breakfast & Kitfo Specials: All Day</p>
+            </div>
+            <div class="space-y-3">
+                <h4 class="text-sm font-black tracking-widest uppercase text-brand-red">Simulated Environment</h4>
+                <p class="text-xs text-neutral-400">
+                    Use this system to test guest tabletop interactions, update menu prices, and export customized QR templates.
+                </p>
+            </div>
+        </div>
+        <div class="max-w-6xl mx-auto px-4 mt-8 pt-4 border-t border-neutral-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-center">
+            <p class="text-[10px] text-neutral-500 uppercase tracking-widest">© 2026 Haylesh Hotel. All rights reserved.</p>
+            <div class="flex space-x-4">
+                <a href="#" class="text-[10px] text-neutral-500 hover:text-brand-red uppercase tracking-widest transition-colors duration-300">Privacy Policy</a>
+                <a href="#" class="text-[10px] text-neutral-500 hover:text-brand-red uppercase tracking-widest transition-colors duration-300">Terms of Service</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Dual Language Menu Database (References original printed menu prices directly)
+        const menuData = [
+            {
+                id: 'b1',
+                category: 'breakfast',
+                diet: 'meat',
+                nameEN: 'Premium Beef (1 Kg)',
+                nameAM: 'የበሬ ሥጋ 1 ኪሎ',
+                price: 3800,
+                descEN: 'Prime selected cuts of pure high-grade beef served traditional style with classic sides.',
+                descAM: 'ምርጥ የበሬ ሥጋ በተለመደው ባህላዊ አቀራረብ ከተለያዩ ማጣፈጫዎች ጋር የሚቀርብ።',
+                image: 'https://images.unsplash.com/photo-1603048588665-791ca8aea617?auto=format&fit=crop&q=80&w=400'
+            },
+            {
+                id: 'b2',
+                category: 'breakfast',
+                diet: 'meat',
+                nameEN: 'Premium Beef (1/2 Kg)',
+                nameAM: 'የበሬ ሥጋ 1/2 ኪሎ',
+                price: 1900,
+                descEN: 'Half kilogram portion of fresh, premium beef raw or prepared to perfection.',
+                descAM: 'በአስተማማኝ ጥራት የተዘጋጀ ግማሽ ኪሎ ትኩስ የበሬ ሥጋ በጥሬው ወይም በጥብስ የሚቀርብ።',
+                image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&q=80&w=400'
+            },
+            {
+                id: 'b3',
+                category: 'breakfast',
+                diet: 'meat',
+                nameEN: 'Prime Goat Meat (1 Kg)',
+                nameAM: 'የፍየል ሥጋ 1 ኪሎ',
+                price: 4000,
+                descEN: 'Tender goat meat freshly sourced, prepared exactly to your taste preference.',
+                descAM: 'ለስላሳና ጣፋጭ የፍየል ሥጋ እንደ ምርጫዎ በጥራት ተዘጋጅቶ የሚቀርብ።',
+                image: 'https://images.unsplash.com/photo-1532550907401-a500c9a57435?auto=format&fit=crop&q=80&w=400'
+            },
+            {
+                id: 'b4',
+                category: 'breakfast',
+                diet: 'meat',
+                nameEN: 'Prime Goat Meat (1/2 Kg)',
+                nameAM: 'የፍየል ሥጋ 1/2 ኪሎ',
+                price: 2000,
+                descEN: 'Succulent half-kilo serving of prime mountain-sourced goat meat.',
+                descAM: 'ልዩ ጥራት ካለው የፍየል ሥጋ የተቆረጠ ግማሽ ኪሎ ምርጥ የስጋ ምርጫ።',
+                image: 'https://images.unsplash.com/photo-1602489114003-82ff5b4f8007?auto=format&fit=crop&q=80&w=400'
+            },
+            {
+                id: 'b5',
+                category: 'breakfast',
+                diet: 'meat',
+                nameEN: 'Haylesh Special Dulet',
+                nameAM: 'ዱለት',
+                price: 600,
+                descEN: 'Traditional signature minced beef, tripe, and liver mixed with local spices and herbal butter.',
+                descAM: 'በቅቤና በሚጥሚጣ የተዘጋጀ ጣፋጭ የአገር ቤት ዱለት (የበሬ ሥጋ፣ ጨጓራና ጉበት)።',
+                image: 'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&q=80&w=400'
+            },
+            {
+                id: 't1',
+                category: 'traditional',
+                diet: 'fasting',
+                nameEN: 'Traditional Sautéed Shiro',
+                nameAM: 'ሽሮ ፈሰስ',
+                price: 150,
+                descEN: 'Gently spiced roasted chickpea flour stew served bubbling hot with fresh injera.',
+                descAM: 'ባህላዊ ቅመሞች ተጨምረውበት በደነደነ እሳት ላይ በድስት የተሰራ ምርጥ ሽሮ ፈሰስ።',
+                image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&q=80&w=400'
+            },
+            {
+                id: 'd1',
+                category: 'drinks',
+                diet: 'drinks',
+                nameEN: 'Cold Brew Beer',
+                nameAM: 'ቢራ',
+                price: 120,
+                descEN: 'Selection of finest chilled local craft and lager beers.',
+                descAM: 'ቀዝቃዛና መንፈስን የሚያድስ የአገር ውስጥ ታዋቂ ቢራዎች።',
+                image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=400'
+            },
+            {
+                id: 'd2',
+                category: 'drinks',
+                diet: 'drinks',
+                nameEN: 'Traditional Tej',
+                nameAM: 'ጠጅ',
+                price: 300,
+                descEN: 'Fine honey wine fermented natively with gesho leaves.',
+                descAM: 'ከተፈጥሯዊ ማርና ከጌሾ ቅጠል የተጠመቀ እጅግ በጣም ምርጥ ባህላዊ ጠጅ።',
+                image: 'https://images.unsplash.com/photo-1527661591475-527312dd65f5?auto=format&fit=crop&q=80&w=400'
+            },
+            {
+                id: 'd3',
+                category: 'drinks',
+                diet: 'drinks',
+                nameEN: 'Premium Macchiato',
+                nameAM: 'ማኪያቶ',
+                price: 70,
+                descEN: 'Freshly roasted high-grade local espresso layered with dense steamed milk.',
+                descAM: 'ከእውነተኛ የሀገር ውስጥ ቡና ፍሬዎች የተዘጋጀ አረፋ የበዛበት ማኪያቶ።',
+                image: 'https://images.unsplash.com/photo-1572442388796-11668a724631?auto=format&fit=crop&q=80&w=400'
+            },
+            {
+                id: 'd4',
+                category: 'drinks',
+                diet: 'drinks',
+                nameEN: 'Natural Mineral Water',
+                nameAM: 'ውኃ',
+                price: 50,
+                descEN: 'Pure bottled natural spring water served chilled.',
+                descAM: 'ቀዝቃዛና ንጹሕ የታሸገ የተፈጥሮ ምንጭ የውኃ ጠርሙስ።',
+                image: 'https://images.unsplash.com/photo-1608885898957-a599fb16ec18?auto=format&fit=crop&q=80&w=400'
+            }
+        ];
+
+        // Global App States
+        let currentLang = 'EN'; // 'EN' or 'AM'
+        let activeCategory = 'all';
+        let activeDiet = 'all';
+        let searchQuery = '';
+        let cart = [];
+
+        // Dual-Language Dictionary for UI elements
+        const uiText = {
+            EN: {
+                labelTable: 'TABLE',
+                heroBadge: 'AUTHENTIC TASTE',
+                heroTitle: 'Haylesh Special Breakfast & Kitfo',
+                heroDesc: 'Experience premium meat cuts, legendary dulet, and local breakfast dishes prepared with generational recipe standards.',
+                searchPlaceholder: 'Search dishes, drinks...',
+                trayTitle: 'Order Tray',
+                emptyCart: 'Your tray is empty.<br>Tap a dish to add it here.',
+                labelSubtotal: 'Subtotal',
+                orderBtn: 'Confirm Table Order',
+                addedToast: 'Added to tray!',
+                confirmedToast: 'Table order sent to kitchen!',
+                langLabel: 'አማርኛ'
+            },
+            AM: {
+                labelTable: 'ጠረጴዛ',
+                heroBadge: 'እውነተኛ ጣዕም',
+                heroTitle: 'ኃይሌሽ ልዩ ቁርስና ክትፎ',
+                heroDesc: 'ከውድ የቁርስ አይነቶች እስከ ታዋቂው ዱለትና ልዩ የክትፎ ምርጫዎችን በታማኝ አዘገጃጀት ያጣጥሙ።',
+                searchPlaceholder: 'ምግቦችን ወይም መጠጦችን እዚህ ይፈልጉ...',
+                trayTitle: 'የእርስዎ ትዕዛዝ',
+                emptyCart: 'ትዕዛዝዎ ባዶ ነው።<br>ለመጨመር የምግብ ካርዱን ይጫኑ።',
+                labelSubtotal: 'ጠቅላላ ድምር',
+                orderBtn: 'ትዕዛዙን ላክ',
+                addedToast: 'ትዕዛዝዎ ላይ ተጨምሯል!',
+                confirmedToast: 'ትዕዛዝዎ ወደ ማብሰያ ቤት ተልኳል!',
+                langLabel: 'English'
+            }
+        };
+
+        window.onload = function() {
+            renderMenu();
+            generateQRCode();
+            updateLanguageUI();
+        };
+
+        // Toggle App Language
+        function toggleLanguage() {
+            currentLang = currentLang === 'EN' ? 'AM' : 'EN';
+            
+            // Update button label
+            document.getElementById('langBtn').innerText = uiText[currentLang].langLabel;
+            
+            // Update static elements
+            updateLanguageUI();
+            renderMenu();
+            renderCart();
+        }
+
+        // Apply translations to main landing layout
+        function updateLanguageUI() {
+            const dict = uiText[currentLang];
+            document.getElementById('labelTable').innerText = dict.labelTable;
+            document.getElementById('heroBadge').innerText = dict.heroBadge;
+            document.getElementById('heroTitle').innerText = dict.heroTitle;
+            document.getElementById('heroDesc').innerText = dict.heroDesc;
+            document.getElementById('searchInput').placeholder = dict.searchPlaceholder;
+            document.getElementById('trayTitle').innerText = dict.trayTitle;
+            document.getElementById('labelSubtotal').innerText = dict.labelSubtotal;
+        }
+
+        function renderMenu() {
+            const grid = document.getElementById('menuGrid');
+            grid.innerHTML = '';
+
+            const filteredData = menuData.filter(item => {
+                // Category filtering
+                const matchCat = activeCategory === 'all' || item.category === activeCategory;
+                // Diet filter mapping
+                const matchDiet = activeDiet === 'all' || item.diet === activeDiet;
+                // Search pattern matching
+                const term = searchQuery.toLowerCase();
+                const matchSearch = item.nameEN.toLowerCase().includes(term) || 
+                                    item.nameAM.includes(term) || 
+                                    item.descEN.toLowerCase().includes(term) ||
+                                    item.descAM.includes(term);
+
+                return matchCat && matchDiet && matchSearch;
+            });
+
+            if (filteredData.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-12 bg-white rounded-xl border border-neutral-100 text-neutral-400">
+                        <p class="text-sm">No items found matching your filter criteria.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filteredData.forEach(item => {
+                const name = currentLang === 'EN' ? item.nameEN : item.nameAM;
+                const desc = currentLang === 'EN' ? item.descEN : item.descAM;
+                
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md border border-neutral-100 flex flex-col justify-between transition-all-300 transform hover:-translate-y-0.5 group cursor-pointer";
+                card.onclick = () => addToCart(item.id);
+
+                card.innerHTML = `
+                    <div>
+                        <!-- Food Thumbnail -->
+                        <div class="relative h-40 bg-neutral-100 overflow-hidden">
+                            <img src="${item.image}" alt="${name}" onerror="this.src='https://placehold.co/400x300/FAFAFA/9B1D20?text=Haylesh+Hotel'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <span class="absolute top-2 right-2 bg-white/90 backdrop-blur-md text-brand-red font-black px-3 py-1 rounded-lg text-xs shadow-sm">
+                                ${item.price.toFixed(2)} ETB
+                            </span>
+                        </div>
+                        
+                        <!-- Food Details -->
+                        <div class="p-4 space-y-1">
+                            <div class="flex items-start justify-between">
+                                <h4 class="font-extrabold text-brand-dark text-sm tracking-tight group-hover:text-brand-red transition-colors duration-300">${name}</h4>
+                            </div>
+                            <p class="text-[11px] text-neutral-500 line-clamp-2 leading-relaxed">${desc}</p>
+                        </div>
+                    </div>
+
+                    <!-- Quick Add Button bar -->
+                    <div class="p-4 pt-0">
+                        <div class="w-full border-t border-neutral-100 pt-3 flex items-center justify-between text-[10px] uppercase font-bold tracking-wider text-brand-red">
+                            <span>Add to Tray</span>
+                            <svg class="w-4 h-4 bg-brand-red text-white p-0.5 rounded-full" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Filtering Actions
+        function switchCategory(cat) {
+            activeCategory = cat;
+            document.querySelectorAll('.category-tab').forEach(tab => {
+                if (tab.getAttribute('data-cat') === cat) {
+                    tab.classList.add('border-brand-red', 'text-brand-red');
+                    tab.classList.remove('border-transparent', 'text-neutral-500');
+                } else {
+                    tab.classList.remove('border-brand-red', 'text-brand-red');
+                    tab.classList.add('border-transparent', 'text-neutral-500');
+                }
+            });
+            renderMenu();
+        }
+
+        function setFilter(diet) {
+            activeDiet = diet;
+            document.querySelectorAll('.diet-filter').forEach(btn => {
+                btn.classList.remove('bg-brand-red', 'text-white', 'border-brand-red');
+                btn.classList.add('bg-white', 'text-neutral-600', 'border-neutral-200');
+            });
+            event.target.classList.add('bg-brand-red', 'text-white', 'border-brand-red');
+            event.target.classList.remove('bg-white', 'text-neutral-600', 'border-neutral-200');
+            renderMenu();
+        }
+
+        function searchMenu() {
+            searchQuery = document.getElementById('searchInput').value;
+            renderMenu();
+        }
+
+        function addToCart(itemId) {
+            const item = menuData.find(i => i.id === itemId);
+            if (!item) return;
+
+            const existing = cart.find(c => c.id === itemId);
+            if (existing) {
+                existing.qty++;
+            } else {
+                cart.push({ ...item, qty: 1 });
+            }
+
+            triggerNotification(uiText[currentLang].addedToast);
+            renderCart();
+        }
+
+        function updateCartQty(itemId, change) {
+            const item = cart.find(c => c.id === itemId);
+            if (!item) return;
+
+            item.qty += change;
+            if (item.qty <= 0) {
+                cart = cart.filter(c => c.id !== itemId);
+            }
+            renderCart();
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cartContainer');
+            const totalDisplay = document.getElementById('cartTotal');
+            const summarySection = document.getElementById('orderSummarySection');
+            const countBadge = document.getElementById('cartCount');
+
+            // Compute metrics
+            const totalQty = cart.reduce((acc, curr) => acc + curr.qty, 0);
+            const totalPrice = cart.reduce((acc, curr) => acc + (curr.price * curr.qty), 0);
+
+            countBadge.innerText = totalQty;
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-6 text-neutral-400 text-xs flex flex-col items-center justify-center" id="emptyCartMessage">
+                        <svg class="w-8 h-8 mb-2 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                        <span>${uiText[currentLang].emptyCart}</span>
+                    </div>
+                `;
+                summarySection.style.display = 'none';
+                return;
+            }
+
+            container.innerHTML = '';
+            summarySection.style.display = 'block';
+
+            cart.forEach(item => {
+                const name = currentLang === 'EN' ? item.nameEN : item.nameAM;
+                const row = document.createElement('div');
+                row.className = "flex items-center justify-between border-b border-neutral-50 pb-2.5 transition-all-300";
+                row.innerHTML = `
+                    <div class="flex-grow pr-2">
+                        <h5 class="text-xs font-bold text-brand-dark">${name}</h5>
+                        <span class="text-[10px] text-brand-red font-semibold">${item.price.toFixed(2)} ETB</span>
+                    </div>
+                    <!-- Stepper Control -->
+                    <div class="flex items-center space-x-2 bg-neutral-100 px-2 py-1 rounded-lg">
+                        <button onclick="updateCartQty('${item.id}', -1)" class="text-xs font-extrabold text-neutral-500 hover:text-brand-red px-1">-</button>
+                        <span class="text-xs font-bold text-brand-dark min-w-[12px] text-center">${item.qty}</span>
+                        <button onclick="updateCartQty('${item.id}', 1)" class="text-xs font-extrabold text-neutral-500 hover:text-brand-red px-1">+</button>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+
+            totalDisplay.innerText = totalPrice.toFixed(2) + " ETB";
+        }
+
+        function triggerNotification(msg) {
+            const toast = document.getElementById('toastMessage');
+            document.getElementById('toastText').innerText = msg;
+            toast.style.transform = 'translateX(0)';
+            setTimeout(() => {
+                toast.style.transform = 'translateX(120%)';
+            }, 2500);
+        }
+
+        function submitSimulatedOrder() {
+            triggerNotification(uiText[currentLang].confirmedToast);
+            cart = [];
+            renderCart();
+        }
+
+        let qrCodeInstance = null;
+
+        function generateQRCode() {
+            const urlInput = document.getElementById('qrUrlInput').value;
+            const tableNum = document.getElementById('qrTableInput').value;
+            const style = document.getElementById('qrStyle').value;
+
+            // Combine parameters for smart table-routing simulation
+            const finalUrl = `${urlInput}?table=${tableNum}`;
+            const color = style === 'red' ? '#9B1D20' : '#0F0F10';
+
+            const canvas = document.getElementById('qrCanvas');
+            
+            // Clear or recreate instance using QRious
+            qrCodeInstance = new QRious({
+                element: canvas,
+                value: finalUrl,
+                size: 150,
+                background: '#FFFFFF',
+                foreground: color,
+                level: 'H' // High correction capacity
+            });
+        }
+
+        function updateTableNum() {
+            const num = document.getElementById('qrTableInput').value;
+            document.getElementById('tableNumber').innerText = num;
+            generateQRCode();
+        }
+
+        function downloadQR() {
+            const canvas = document.getElementById('qrCanvas');
+            const link = document.createElement('a');
+            link.download = `haylesh_hotel_table_${document.getElementById('qrTableInput').value}.png`;
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+    </script>
+</body>
+</html>
